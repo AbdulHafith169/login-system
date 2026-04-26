@@ -1,0 +1,69 @@
+192.168.1.10 - - [21/Apr/2026:10:00:01] "GET /index.html HTTP/1.1" 200
+192.168.1.11 - - [21/Apr/2026:10:00:05] "GET /about HTTP/1.1" 200
+192.168.1.12 - - [21/Apr/2026:10:00:10] "GET /contact HTTP/1.1" 200
+
+# Normal login attempts
+192.168.1.20 - - [21/Apr/2026:10:01:01] "POST /login HTTP/1.1" 200
+192.168.1.21 - - [21/Apr/2026:10:01:05] "POST /login HTTP/1.1" 401
+
+# Brute force attack
+192.168.1.50 - - [21/Apr/2026:10:02:01] "POST /login HTTP/1.1" 401
+192.168.1.50 - - [21/Apr/2026:10:02:03] "POST /login HTTP/1.1" 401
+192.168.1.50 - - [21/Apr/2026:10:02:05] "POST /login HTTP/1.1" 401
+192.168.1.50 - - [21/Apr/2026:10:02:07] "POST /login HTTP/1.1" 401
+192.168.1.50 - - [21/Apr/2026:10:02:09] "POST /login HTTP/1.1" 401
+
+# Admin probing
+10.0.0.5 - - [21/Apr/2026:10:03:01] "GET /admin HTTP/1.1" 403
+10.0.0.5 - - [21/Apr/2026:10:03:03] "GET /admin/login HTTP/1.1" 403
+
+# Path traversal attack
+172.16.0.9 - - [21/Apr/2026:10:04:01] "GET /../../etc/passwd HTTP/1.1" 400
+172.16.0.9 - - [21/Apr/2026:10:04:03] "GET /../../etc/shadow HTTP/1.1" 400
+
+# Command injection attempts
+172.16.0.10 - - [21/Apr/2026:10:05:01] "GET /index.php?cmd=whoami HTTP/1.1" 400
+172.16.0.10 - - [21/Apr/2026:10:05:03] "GET /index.php?exec=ls HTTP/1.1" 400
+
+# Scanner behavior (many endpoints)
+192.168.1.60 - - [21/Apr/2026:10:06:01] "GET /a HTTP/1.1" 404
+192.168.1.60 - - [21/Apr/2026:10:06:02] "GET /b HTTP/1.1" 404
+192.168.1.60 - - [21/Apr/2026:10:06:03] "GET /c HTTP/1.1" 404
+192.168.1.60 - - [21/Apr/2026:10:06:04] "GET /d HTTP/1.1" 404
+192.168.1.60 - - [21/Apr/2026:10:06:05] "GET /e HTTP/1.1" 404
+192.168.1.60 - - [21/Apr/2026:10:06:06] "GET /f HTTP/1.1" 404
+
+# Mixed behavior (important for correlation)
+192.168.1.70 - - [21/Apr/2026:10:07:01] "POST /login HTTP/1.1" 401
+192.168.1.70 - - [21/Apr/2026:10:07:03] "POST /login HTTP/1.1" 401
+192.168.1.70 - - [21/Apr/2026:10:07:05] "POST /login HTTP/1.1" 401
+192.168.1.70 - - [21/Apr/2026:10:07:07] "GET /admin HTTP/1.1" 403
+192.168.1.70 - - [21/Apr/2026:10:07:09] "GET /../../etc/passwd HTTP/1.1" 400
+
+# Normal traffic again
+192.168.1.30 - - [21/Apr/2026:10:08:01] "GET /home HTTP/1.1" 200
+192.168.1.31 - - [21/Apr/2026:10:08:05] "GET /products HTTP/1.1" 200
+
+# Noise + edge cases
+127.0.0.1 - - [21/Apr/2026:10:09:01] "GET /health HTTP/1.1" 200
+192.168.1.80 - - [21/Apr/2026:10:09:05] "GET /login HTTP/1.1" 200
+192.168.1.81 - - [21/Apr/2026:10:09:10] "POST /login HTTP/1.1" 500
+
+# More brute force (different IP)
+192.168.1.90 - - [21/Apr/2026:10:10:01] "POST /login HTTP/1.1" 401
+192.168.1.90 - - [21/Apr/2026:10:10:02] "POST /login HTTP/1.1" 401
+192.168.1.90 - - [21/Apr/2026:10:10:03] "POST /login HTTP/1.1" 401
+
+# Slow scan (spread over time)
+192.168.1.100 - - [21/Apr/2026:10:11:01] "GET /x1 HTTP/1.1" 404
+192.168.1.100 - - [21/Apr/2026:10:12:01] "GET /x2 HTTP/1.1" 404
+192.168.1.100 - - [21/Apr/2026:10:13:01] "GET /x3 HTTP/1.1" 404
+192.168.1.100 - - [21/Apr/2026:10:14:01] "GET /x4 HTTP/1.1" 404
+192.168.1.100 - - [21/Apr/2026:10:15:01] "GET /x5 HTTP/1.1" 404
+
+# Another attacker with combined techniques
+172.16.0.20 - - [21/Apr/2026:10:16:01] "POST /login HTTP/1.1" 401
+172.16.0.20 - - [21/Apr/2026:10:16:02] "POST /login HTTP/1.1" 401
+172.16.0.20 - - [21/Apr/2026:10:16:03] "POST /login HTTP/1.1" 401
+172.16.0.20 - - [21/Apr/2026:10:16:04] "GET /admin HTTP/1.1" 403
+172.16.0.20 - - [21/Apr/2026:10:16:05] "GET /index.php?cmd=id HTTP/1.1" 400
